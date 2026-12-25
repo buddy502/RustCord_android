@@ -12,14 +12,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -27,111 +24,88 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
+private val DiscordBlurple = Color(0xFF5865F2)
+private val AppBackground = Color(0xFF1E1F22)
+private val Panel = Color(0xFF2B2D31)
+private val Muted = Color(0xFFB5BAC1)
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
             MaterialTheme(colorScheme = darkColorScheme(
-                primary = Color(0xFF5865F2),
-                background = Color(0xFF1E1F22),
-                surface = Color(0xFF2B2D31)
+                primary = DiscordBlurple,
+                background = AppBackground,
+                surface = Panel
             )) {
-                RustCordHome()
+                RustCordApp()
             }
         }
     }
 }
 
-private data class PreviewChannel(val name: String, val unread: Boolean = false)
-
-@Composable
-private fun RustCordHome() {
-    val channels = listOf(
-        PreviewChannel("welcome"),
-        PreviewChannel("general", unread = true),
-        PreviewChannel("development"),
-        PreviewChannel("screenshots")
-    )
-
-    Surface(modifier = Modifier.fillMaxSize(), color = Color(0xFF1E1F22)) {
-        Column {
+@androidx.compose.runtime.Composable
+private fun RustCordApp() {
+    Surface(modifier = Modifier.fillMaxSize(), color = AppBackground) {
+        Column(modifier = Modifier.fillMaxSize()) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(Color(0xFF2B2D31))
-                    .padding(horizontal = 18.dp, vertical = 16.dp),
+                    .background(Panel)
+                    .padding(horizontal = 20.dp, vertical = 18.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("RustCord", fontSize = 21.sp, fontWeight = FontWeight.Bold)
-                    Text("Android preview", color = Color(0xFFB5BAC1), fontSize = 12.sp)
+                    Text("RustCord", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                    Text("Android", color = Muted, fontSize = 12.sp)
                 }
-                Text("●", color = Color(0xFF23A55A), fontSize = 12.sp)
-                Text("  Prototype", color = Color(0xFFB5BAC1), fontSize = 12.sp)
+                Text(
+                    "NOT CONNECTED",
+                    color = Color(0xFFF0B232),
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier
+                        .background(Color(0xFF40351F), RoundedCornerShape(6.dp))
+                        .padding(horizontal = 9.dp, vertical = 6.dp)
+                )
             }
 
-            Row(modifier = Modifier.weight(1f)) {
-                Column(
-                    modifier = Modifier
-                        .weight(0.34f)
-                        .fillMaxSize()
-                        .background(Color(0xFF232428))
-                        .padding(10.dp)
-                ) {
-                    Text("CHANNELS", color = Color(0xFF949BA4), fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                    Spacer(Modifier.height(12.dp))
-                    LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        items(channels) { channel ->
-                            Text(
-                                text = (if (channel.unread) "• " else "") + "# " + channel.name,
-                                color = if (channel.unread) Color.White else Color(0xFFB5BAC1),
-                                fontWeight = if (channel.unread) FontWeight.Bold else FontWeight.Normal,
-                                fontSize = 13.sp,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .background(
-                                        if (channel.name == "general") Color(0xFF35373C) else Color.Transparent,
-                                        RoundedCornerShape(6.dp)
-                                    )
-                                    .padding(horizontal = 8.dp, vertical = 10.dp)
-                            )
-                        }
-                    }
-                }
-
-                Column(
-                    modifier = Modifier
-                        .weight(0.66f)
-                        .fillMaxSize()
-                        .padding(16.dp),
-                    verticalArrangement = Arrangement.Center,
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text("# general", fontSize = 19.sp, fontWeight = FontWeight.Bold)
-                    Spacer(Modifier.height(8.dp))
-                    Text(
-                        "The Android client foundation is in place.",
-                        color = Color(0xFFB5BAC1),
-                        fontSize = 13.sp
-                    )
-                    Spacer(Modifier.height(6.dp))
-                    Text(
-                        "Next: connect the Rust Discord core and load real channels and messages.",
-                        color = Color(0xFF949BA4),
-                        fontSize = 11.sp
-                    )
-                }
-            }
-
-            Text(
-                "Early UI scaffold · No Discord connection yet",
-                color = Color(0xFF949BA4),
-                fontSize = 11.sp,
+            Column(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .background(Color(0xFF2B2D31))
-                    .padding(12.dp)
-            )
+                    .fillMaxSize()
+                    .padding(horizontal = 24.dp),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text("RustCord", color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(10.dp))
+                Text(
+                    "Your RustCord Android client",
+                    color = Muted,
+                    fontSize = 15.sp
+                )
+                Spacer(Modifier.height(28.dp))
+                Text(
+                    "Discord connection is not available in this build.",
+                    color = Color.White,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.SemiBold
+                )
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    "The desktop networking crate has not yet been adapted and verified for Android. This app will not show sample servers or pretend to be connected.",
+                    color = Muted,
+                    fontSize = 13.sp,
+                    lineHeight = 19.sp
+                )
+                Spacer(Modifier.height(20.dp))
+                Text(
+                    "Next engineering milestone: a supported sign-in flow, followed by live server, channel, and message data.",
+                    color = Color(0xFF949BA4),
+                    fontSize = 12.sp,
+                    lineHeight = 18.sp
+                )
+            }
         }
     }
 }
