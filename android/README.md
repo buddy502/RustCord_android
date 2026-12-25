@@ -1,51 +1,53 @@
 # RustCord for Android
 
-This is the native Android application module for the RustCord project. The desktop
-application remains in `apps/rustcord`; Android uses Kotlin and Jetpack Compose.
+RustCord Android is a native Kotlin/Jetpack Compose Discord **bot client**. It uses
+Discord's documented bot REST API and Gateway; it is not a personal Discord account
+replacement and does not use user tokens, browser cookies, or private client APIs.
 
-## Current implementation status
+## Implemented
 
-- Native Android launcher and Compose application shell.
-- Dark RustCord visual theme and explicit disconnected state.
-- No fabricated guilds, channels, messages, or connected indicator.
-- No Discord authentication, REST/gateway session, persistence, JNI bridge, push
-  notifications, or voice support yet.
+- Bot-token connection using the `Bot` authorization scheme.
+- Discord Gateway v10 connection, identify, heartbeat, and live message events.
+- Initial server discovery from Gateway `GUILD_CREATE` events.
+- Server text-channel listing through the Discord REST API.
+- Recent channel history (up to 50 messages).
+- Sending messages in channels where the bot has permission.
+- Live incoming messages in the selected channel.
+- Explicit connection status and disconnect action.
+- Token kept in app memory only; it is not persisted by this app.
 
-The current APK is **not a working Discord client**. The UI intentionally says so.
+## Setup
 
-## Why the Discord core is not wired in yet
+1. Create an application and bot in the [Discord Developer Portal](https://discord.com/developers/applications).
+2. Under **Bot**, enable **Message Content Intent**. This app requests the
+   `GUILD_MESSAGES` and privileged `MESSAGE_CONTENT` Gateway intents.
+3. Use OAuth2 URL Generator to invite the bot to a server with at least
+   **View Channels**, **Read Message History**, and **Send Messages** permissions.
+4. Copy the bot token from the Developer Portal and paste it into RustCord Android.
+5. Connect, select a server, select a text channel, and send a message.
 
-`crates/discord` is RustCord's existing REST and gateway implementation, but it is
-not currently an Android library. Its HTTP stack, TLS/browser emulation, runtime,
-randomness, and native build dependencies need a target-specific compatibility
-audit before it can be linked into an APK. The desktop app also depends on native
-windowing, clipboard, keyring, media, and other desktop integrations that must
-not be pulled into the Android process.
+If the privileged Message Content Intent is not enabled for the bot, Discord may
+reject the Gateway identify request or omit message content. The bot only sees
+servers and channels where it has been invited and granted access. Direct messages,
+attachments, voice, push notifications, background reconnect, and offline caching
+are not implemented yet.
 
-The existing protocol implementation expects a login token. Do not add token
-scraping, credential extraction, or a fake sign-in form. Before implementing
-account sign-in, the project needs a documented, permitted authentication model.
-Discord OAuth scopes for ordinary integrations do not automatically grant access
-to a user's full client session or arbitrary user message history. A bot account
-integration is a different product and has different permissions and capabilities.
+## Security
 
-## Android architecture plan
-
-1. Confirm the permitted authentication and API access model, and review the
-   repository's PolyForm Noncommercial license before distributing builds.
-2. Isolate a portable Rust core from desktop-only crates and dependencies.
-3. Cross-compile that core for Android ABIs and expose a narrow, lifecycle-safe
-   Kotlin/JNI interface.
-4. Add Android-native secure credential storage and connection lifecycle handling.
-5. Load real server, channel, and message data only after a supported connection
-   path is implemented and tested.
-6. Add local caching, attachments, notifications, and finally voice.
+- Enter a bot token only. A personal user-account token is unsupported.
+- The token is held in process memory and cleared when Disconnect is pressed or
+  the app process exits. Do not share screenshots containing credentials.
+- Use a dedicated bot with the minimum permissions it needs. If a token is exposed,
+  reset it immediately in the Developer Portal.
+- This project is licensed under PolyForm Noncommercial; review the license before
+  redistribution or commercial use.
 
 ## Build
 
-Open this `android/` directory in Android Studio with JDK 17 and Android SDK 35
-installed, then run the `app` configuration on an emulator or Android device.
+Open this `android/` directory in Android Studio with JDK 17 and Android SDK 35,
+or run the repository's Android APK GitHub Actions workflow. The debug APK artifact
+is named `rustcord-android-debug`.
 
-The GitHub Actions workflow in `.github/workflows/android-apk.yml` builds a debug
-APK artifact. A successful APK build verifies Android compilation only; it does
-not imply Discord connectivity.
+A successful APK build confirms Android compilation only. It does not prove that
+your bot has been invited, that Gateway intents are enabled, or that Discord will
+grant the bot access to a particular server or channel.
